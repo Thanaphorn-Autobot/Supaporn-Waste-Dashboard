@@ -373,25 +373,43 @@ $("#export-dialog").addEventListener("click",event=>{if(event.target===$("#expor
 $("#export-cancel").addEventListener("click",()=>$("#export-dialog").close());
 $(".export-close").addEventListener("click",()=>$("#export-dialog").close());
 $("#export-form").addEventListener("change",event=>{if(event.target.name!=="export-range")return;const ranged=event.target.value==="range";$("#export-from").disabled=!ranged;$("#export-to").disabled=!ranged;});
-$("#export-form").addEventListener("submit",async event=>{event.preventDefault();const ranged=$("#export-form input[name=\"export-range\"]:checked").value==="range",from=$("#export-from").value,to=$("#export-to").value,error=$("#export-error");error.hidden=true;if(ranged&&!from&&!to){error.textContent="เลือกวันที่เริ่มต้นหรือวันที่สิ้นสุดอย่างน้อยหนึ่งรายการ";error.hidden=false;return;}if(ranged&&from&&to&&from>to){error.textContent="วันที่เริ่มต้นต้องไม่อยู่หลังวันที่สิ้นสุด";error.hidden=false;return;}const submit=$("#export-form button[type=\"submit\"]");submit.disabled=true;submit.textContent="กำลังเตรียมไฟล์…";try{const params=new URLSearchParams({action:"export",all:String(!ranged),from:ranged?from:"",to:ranged?to:""});const result=await apiJSON("/api/admin?"+params);saveCSV("WasteRecord-export.csv",result.headers,result.rows);$("#export-dialog").close();}catch(error){const message=$("#export-error");message.textContent=error.message;message.hidden=false;}finally{submit.disabled=false;submit.textContent="ดาวน์โหลด CSV";}});
-$("#load-database").addEventListener("click",async()=>{
-  const tab=$("#database-sheet").value;if(!tab)return;
-  const button=$("#load-database");button.disabled=true;button.textContent="กำลังโหลด…";
-  try{
-    const {headers,rows}=await apiJSON("/api/admin?action=sheet&tab="+encodeURIComponent(tab));
-    state.databaseRows=[headers,...rows];
-    $("#database-preview").innerHTML='<div class="table-scroll"><table><thead><tr>'+headers.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.slice(0,100).map(row=>'<tr>'+headers.map((_,i)=>'<td>'+escapeHTML(row[i]??"")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><small>แสดงตัวอย่าง '+Math.min(rows.length,100)+' จาก '+rows.length+' แถว</small>';
-  }catch(error){$("#database-preview").textContent=error.message;}
-  finally{button.textContent="แสดงข้อมูล";syncDatabaseControls();}
+$("#export-form").addEventListener("submit",async event=>{event.preventDefault();const ranged=$("#export-form input[name='export-range']:checked").value==="range",from=$("#export-from").value,to=$("#export-to").value,error=$("#export-error");error.hidden=true;if(ranged&&!from&&!to){error.textContent="เลือกวันที่เริ่มต้นหรือวันที่สิ้นสุดอย่างน้อยหนึ่งรายการ";error.hidden=false;return;}if(ranged&&from&&to&&from>to){error.textContent="วันที่เริ่มต้นต้องไม่อยู่หลังวันที่สิ้นสุด";error.hidden=false;return;}const submit=$("#export-form button[type='submit']");submit.disabled=true;submit.textContent="กำลังเตรียมไฟล์…";try{const params=new URLSearchParams({action:"export",all:String(!ranged),from:ranged?from:"",to:ranged?to:""});const result=await apiJSON("/api/admin?"+params);saveCSV("WasteRecord-export.csv",result.headers,result.rows);$("#export-dialog").close();}catch(error){const message=$("#export-error");message.textContent=error.message;message.hidden=false;}finally{submit.disabled=false;submit.textContent="ดาวน์โหลด CSV";}});
+function renderDatabaseRows(){
+  const host=$("#database-preview"), sheet=$("#database-sheet").value, headers=state.databaseRows[0]||[], rows=state.databaseRows.slice(1), query=($("#database-search")?.value||"").trim().toLocaleLowerCase();
+  const matched=rows.map((row,i)=>({row,rowNo:i+2})).filter(({row})=>!query||row.some(value=>String(value??"").toLocaleLowerCase().includes(query)));
+  host.innerHTML='<div class="database-search-row"><label for="database-search">ค้นหาในชีต '+escapeHTML(sheet)+'<input id="database-search" type="search" placeholder="พิมพ์คำค้นหา…" value="'+escapeHTML(query)+'"></label><span>พบ '+matched.length+' จาก '+rows.length+' แถว</span></div><div class="table-scroll"><table><thead><tr>'+headers.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'<th>จัดการ</th></tr></thead><tbody>'+matched.slice(0,100).map(({row,rowNo})=>'<tr>'+headers.map((_,i)=>'<td>'+escapeHTML(row[i]??"")+'</td>').join("")+'<td class="database-row-actions"><button type="button" class="database-row-edit" data-row="'+rowNo+'">แก้ไข</button><button type="button" class="database-row-delete" data-row="'+rowNo+'">ลบ</button></td></tr>').join("")+'</tbody></table></div><small>แสดง '+Math.min(matched.length,100)+' จาก '+matched.length+' รายการที่ค้นพบ</small>';
+  $("#database-search").addEventListener("input",event=>{const cursor=event.target.selectionStart;renderDatabaseRows();const input=$("#database-search");input.focus();input.setSelectionRange(cursor,cursor);});
+}
+async function reloadDatabaseRows(){const tab=$("#database-sheet").value;if(!tab)return;const {headers,rows}=await apiJSON("/api/admin?action=sheet&tab="+encodeURIComponent(tab));state.databaseRows=[headers,...rows];renderDatabaseRows();}
+$("#load-database").addEventListener("click",async()=>{if(!$("#database-sheet").value)return;const button=$("#load-database");button.disabled=true;button.textContent="กำลังโหลด…";try{await reloadDatabaseRows();}catch(error){$("#database-preview").textContent=error.message;}finally{button.textContent="แสดงข้อมูล";syncDatabaseControls();}});
+$("#download-template").addEventListener("click",async()=>{const tab=$("#database-sheet").value;if(!tab)return;try{const {headers}=await apiJSON("/api/admin?action=template&tab="+encodeURIComponent(tab));saveCSV(tab+"-template.csv",headers,[]);}catch(error){alert(error.message);}});
+$("#download-all").addEventListener("click",async()=>{const button=$("#download-all");button.disabled=true;button.textContent="กำลังเตรียมไฟล์…";try{const response=await fetch("/api/admin?action=all-xlsx");if(!response.ok){let message="ดาวน์โหลดไม่สำเร็จ";try{message=(await response.json()).error||message;}catch{}throw new Error(message);}const link=document.createElement("a"),url=URL.createObjectURL(await response.blob());link.href=url;link.download="database-export.xlsx";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(error){alert(error.message);}finally{button.disabled=false;button.textContent="ดาวน์โหลดข้อมูลทั้งหมด (Excel)";}});
+let editingDatabaseRow=null;
+$("#database-preview").addEventListener("click",async event=>{
+  const button=event.target.closest("[data-row]");if(!button)return;
+  const rowNo=Number(button.dataset.row),row=state.databaseRows[rowNo-1],headers=state.databaseRows[0]||[],tab=$("#database-sheet").value;
+  if(button.classList.contains("database-row-delete")){
+    if(!confirm("ลบชีต "+tab+" แถว "+rowNo+" ใช่หรือไม่?"))return;
+    button.disabled=true;
+    try{await apiJSON("/api/admin",{method:"POST",body:JSON.stringify({action:"delete-row",tab,rowNo,original:row})});await reloadDatabaseRows();loadData();}
+    catch(error){alert(error.message);button.disabled=false;}
+    return;
+  }
+  if(!button.classList.contains("database-row-edit"))return;
+  editingDatabaseRow={tab,rowNo,original:row};
+  $("#database-edit-fields").innerHTML=headers.map((header,i)=>'<label>'+escapeHTML(header)+'<input name="field-'+i+'" value="'+escapeHTML(row[i]??"")+'"></label>').join("");
+  $("#database-edit-dialog").showModal();
 });
-$("#download-template").addEventListener("click",async()=>{
-  const tab=$("#database-sheet").value;if(!tab)return;
-  try{const {headers}=await apiJSON("/api/admin?action=template&tab="+encodeURIComponent(tab));saveCSV(tab+"-template.csv",headers,[]);}
+function closeDatabaseEdit(){$("#database-edit-dialog").close();editingDatabaseRow=null;}
+$("#database-edit-close").addEventListener("click",closeDatabaseEdit);
+$("#database-edit-cancel").addEventListener("click",closeDatabaseEdit);
+$("#database-edit-form").addEventListener("submit",async event=>{
+  event.preventDefault();if(!editingDatabaseRow)return;
+  const values=[...$("#database-edit-fields").querySelectorAll("input")].map(input=>input.value),button=$("#database-edit-form button[type='submit']");
+  button.disabled=true;button.textContent="กำลังบันทึก…";
+  try{await apiJSON("/api/admin",{method:"POST",body:JSON.stringify({action:"edit-row",...editingDatabaseRow,values})});closeDatabaseEdit();await reloadDatabaseRows();loadData();}
   catch(error){alert(error.message);}
-});
-$("#download-all").addEventListener("click",async()=>{
-  try{const {data}=await apiJSON("/api/admin?action=all");const link=document.createElement("a");link.href=URL.createObjectURL(new Blob(["\uFEFF"+JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}));link.download="database-export.json";link.click();URL.revokeObjectURL(link.href);}
-  catch(error){alert(error.message);}
+  finally{button.disabled=false;button.textContent="บันทึก";}
 });
 function parseCSV(source){const text=source.replace(/^\uFEFF/,"");const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===","){row.push(cell);cell="";}else if(c==="\n"){row.push(cell.replace(/\r$/, ""));if(row.some(value=>value!==""))rows.push(row);row=[];cell="";}else cell+=c;}row.push(cell.replace(/\r$/, ""));if(row.some(value=>value!==""))rows.push(row);return {headers:rows[0]||[],rows:rows.slice(1)};}
 $("#preview-import").addEventListener("click",async()=>{
@@ -418,7 +436,7 @@ $("#commit-import").addEventListener("click",async()=>{
     await apiJSON("/api/admin",{method:"POST",body:JSON.stringify({action:"import",...state.importData,acceptWarnings:warning})});
     alert("นำเข้าข้อมูลเรียบร้อย");$("#import-file").value="";resetImportPreview();$("#load-database").click();loadData();
   }catch(error){
-    if(error.payload?.report){state.importReport=error.payload.report;$("#import-report").hidden=false;$("#import-report").innerHTML='<p>'+error.message+'</p>'+error.payload.report.warnings.map(escapeHTML).join(" · ");$("#commit-import").disabled=!state.importReport.valid;$("#import-confirm-row").hidden=!state.importReport.valid;}
+    if(error.payload?.report){state.importReport=error.payload.report;$("#import-report").hidden=false;$("#import-report").innerHTML='<p>'+escapeHTML(error.message)+'</p>'+(error.payload.report.problems.length?'<p class="form-error">ข้อผิดพลาด: '+error.payload.report.problems.map(escapeHTML).join(" · ")+'</p>':'')+(error.payload.report.warnings.length?'<p>รายการเตือน: '+error.payload.report.warnings.map(escapeHTML).join(" · ")+'</p>':'');$("#commit-import").disabled=!state.importReport.valid;$("#import-confirm-row").hidden=!state.importReport.valid;}
     else alert(error.message);
   }finally{button.textContent="ยืนยันนำเข้า";if(state.importReport?.valid)button.disabled=false;syncDatabaseControls();}
 });

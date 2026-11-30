@@ -2,7 +2,7 @@ const spreadsheetId = process.env.GOOGLE_SHEETS_ID || "1Oh4I2T-GyDrMHYwCiCrVGlJL
 
 export async function readPublicRows(tab) {
   const url = "https://docs.google.com/spreadsheets/d/" + spreadsheetId + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(tab);
-  const response = await fetch(url, { headers: { Accept: "application/json,text/plain,*/*" } });
+  const response = await fetch(url, { cache: "no-store", headers: { Accept: "application/json,text/plain,*/*", "Cache-Control": "no-cache", Pragma: "no-cache" } });
   if (!response.ok) throw new Error("Google Sheets (" + tab + ") returned " + response.status);
   const text = await response.text(), start = text.indexOf("("), end = text.lastIndexOf(")");
   if (start < 0 || end <= start) throw new Error("Google Sheets tab " + tab + " did not return a readable table");
