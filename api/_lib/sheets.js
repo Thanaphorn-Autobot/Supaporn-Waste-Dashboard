@@ -7,13 +7,31 @@ function encode(value) { return Buffer.from(value).toString("base64url"); }
 async function accessToken() {
   if (cachedToken && Date.now() < tokenExpiresAt - 60_000) return cachedToken;
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  const privateKey = (process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY || "").replace(/\\n/g, "\n");
-  if (!email || !privateKey) throw new Error("Google Sheets private access is not configured");
+  const configuredKey = (process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY || "").trim();
+  let privateKey = configuredKey;
+  let serviceEmail = email;
+  if (configuredKey.startsWith("{")) {
+    try {
+      const credentials = JSON.parse(configuredKey);
+      privateKey = credentials.private_key || "";
+      serviceEmail = serviceEmail || credentials.client_email;
+    } catch {
+      throw new Error("GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY is not valid JSON or a PEM private key");
+    }
+  }
+  privateKey = String(privateKey).trim().replace(/^["']|["']$/g, "").replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
+  if (!serviceEmail || !privateKey) throw new Error("Google Sheets private access is not configured");
+  let signingKey;
+  try {
+    signingKey = crypto.createPrivateKey(privateKey);
+  } catch {
+    throw new Error("Google Service Account private key could not be read. Set GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY to the private_key value from the downloaded JSON, including the BEGIN/END lines, or paste the complete JSON file.");
+  }
   const now = Math.floor(Date.now() / 1000);
   const header = encode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claim = encode(JSON.stringify({ iss: email, scope: "https://www.googleapis.com/auth/spreadsheets", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const claim = encode(JSON.stringify({ iss: serviceEmail, scope: "https://www.googleapis.com/auth/spreadsheets", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
   const unsigned = header + "." + claim;
-  const signature = crypto.sign("RSA-SHA256", Buffer.from(unsigned), privateKey).toString("base64url");
+  const signature = crypto.sign("RSA-SHA256", Buffer.from(unsigned), signingKey).toString("base64url");
   const response = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: unsigned + "." + signature }) });
   const payload = await response.json();
   if (!response.ok) throw new Error(payload.error_description || "Unable to authenticate with Google Sheets");
