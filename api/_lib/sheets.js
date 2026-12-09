@@ -55,6 +55,39 @@ export async function writeRows(tab, rows, mode = "append") {
   const endpoint = mode === "append" ? "/values/" + range + ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS" : "/values/" + range + "?valueInputOption=RAW";
   return request(endpoint, { method: mode === "append" ? "POST" : "PUT", body: JSON.stringify({ majorDimension: "ROWS", values: rows }) });
 }
+function columnName(index) {
+  let name = "";
+  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + (n - 1) % 26) + name;
+  return name;
+}
+export async function updateRow(tab, rowNo, headers, original, values) {
+  const changed = values.flatMap((value,index) => {
+    if (String(value ?? "") === String(original[index] ?? "")) return [];
+    const range = "'" + tab.replace(/'/g, "''") + "'!" + columnName(index) + rowNo;
+    const numericHeader = /(?:\(\s*g\s*\)|loss|ratio|จำนวน|^ng$|produced|qty|%)/i.test(String(headers[index] || ""));
+    const numericValue = typeof original[index] === "number" || numericHeader
+      ? Number(String(value ?? "").replace(/[,%\s]/g, ""))
+      : NaN;
+    const nextValue = String(value ?? "") === "" ? "" : Number.isFinite(numericValue) ? numericValue : String(value);
+    return [{ range, values: [[nextValue]] }];
+  });
+  if (changed.length) {
+    await request("/values:batchUpdate?valueInputOption=RAW", {
+      method: "POST",
+      body: JSON.stringify({ valueInputOption: "RAW", data: changed }),
+    });
+  }
+  return values;
+}
+export async function deleteRow(tab, rowNo) {
+  const metadata = await sheetMeta();
+  const sheetId = metadata.sheets?.find(sheet => sheet.properties?.title === tab)?.properties?.sheetId;
+  if (sheetId === undefined) throw new Error("ไม่พบชีตที่ต้องการลบแถว");
+  return request(":batchUpdate", {
+    method: "POST",
+    body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId, dimension: "ROWS", startIndex: rowNo - 1, endIndex: rowNo } } }] }),
+  });
+}
 export async function replaceRows(tab, rows) {
   const range = encodeURIComponent("'" + tab.replace(/'/g, "''") + "'!A:ZZ");
   await request("/values/" + range + ":clear", { method: "POST", body: "{}" });

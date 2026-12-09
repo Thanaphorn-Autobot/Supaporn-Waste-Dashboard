@@ -391,7 +391,7 @@ $("#database-preview").addEventListener("click",async event=>{
   if(button.classList.contains("database-row-delete")){
     if(!confirm("ลบชีต "+tab+" แถว "+rowNo+" ใช่หรือไม่?"))return;
     button.disabled=true;
-    try{await apiJSON("/api/admin",{method:"POST",body:JSON.stringify({action:"delete-row",tab,rowNo,original:row})});await reloadDatabaseRows();loadData();}
+    try{await apiJSON("/api/admin",{method:"POST",body:JSON.stringify({action:"delete-row",tab,rowNo,original:row})});state.databaseRows.splice(rowNo-1,1);renderDatabaseRows();await loadData();}
     catch(error){alert(error.message);button.disabled=false;}
     return;
   }
@@ -407,7 +407,7 @@ $("#database-edit-form").addEventListener("submit",async event=>{
   event.preventDefault();if(!editingDatabaseRow)return;
   const values=[...$("#database-edit-fields").querySelectorAll("input")].map(input=>input.value),button=$("#database-edit-form button[type='submit']");
   button.disabled=true;button.textContent="กำลังบันทึก…";
-  try{await apiJSON("/api/admin",{method:"POST",body:JSON.stringify({action:"edit-row",...editingDatabaseRow,values})});closeDatabaseEdit();await reloadDatabaseRows();loadData();}
+  try{const result=await apiJSON("/api/admin",{method:"POST",body:JSON.stringify({action:"edit-row",...editingDatabaseRow,values})});state.databaseRows[editingDatabaseRow.rowNo-1]=result.row||values;closeDatabaseEdit();renderDatabaseRows();await loadData();}
   catch(error){alert(error.message);}
   finally{button.disabled=false;button.textContent="บันทึก";}
 });

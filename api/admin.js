@@ -1,5 +1,5 @@
 import { currentAdmin } from "./_lib/auth.js";
-import { replaceRows, tabs, writeRows } from "./_lib/sheets.js";
+import { deleteRow as deleteSheetRow, replaceRows, tabs, updateRow, writeRows } from "./_lib/sheets.js";
 import { readPublicRows } from "./_lib/public-sheets.js";
 import { createXlsx } from "./_lib/xlsx.js";
 
@@ -115,7 +115,7 @@ export default async function handler(req, res) {
       if(JSON.stringify(original)!==JSON.stringify(req.body?.original||[]))return json(res,409,{error:"ข้อมูลแถวนี้เปลี่ยนไปแล้ว กรุณาโหลดข้อมูลใหม่ก่อนแก้ไข"});
       if(action==="delete-row"){
         if(hasReferences(tab,headers,original,data))return json(res,409,{error:"ลบรายการนี้ไม่ได้ เพราะมีข้อมูลชีตอื่นอ้างอิงอยู่"});
-        sheet.splice(index,1);await replaceRows(tab,sheet);return json(res,200,{ok:true});
+        await deleteSheetRow(tab,rowNo);return json(res,200,{ok:true});
       }
       const updated=req.body?.values;
       if(!Array.isArray(updated)||updated.length!==headers.length)return json(res,400,{error:"จำนวนค่าที่แก้ต้องตรงกับจำนวนหัวตาราง"});
@@ -125,7 +125,8 @@ export default async function handler(req, res) {
       if(referenced.some(([fields])=>{const i=headerIndex(headers,fields);return i>=0&&key(original[i])!==key(updated[i]);}))return json(res,409,{error:"เปลี่ยนรหัสรายการนี้ไม่ได้ เพราะมีข้อมูลชีตอื่นอ้างอิงอยู่"});
       const signature=primaryKey(tab,headers,updated);
       if(signature&&sheet.slice(1).some((r,i)=>i!==index-1&&primaryKey(tab,headers,r)===signature))return json(res,409,{error:"คีย์ข้อมูลซ้ำกับรายการอื่น"});
-      sheet[index]=updated;await replaceRows(tab,sheet);return json(res,200,{ok:true});
+      const savedRow=await updateRow(tab,rowNo,headers,original,updated);
+      return json(res,200,{ok:true,row:savedRow});
     }
     if (action === "preview-import" || action === "import") {
       const tab=String(req.body?.tab||""), mode=req.body?.mode==="append"?"append":"replace";
