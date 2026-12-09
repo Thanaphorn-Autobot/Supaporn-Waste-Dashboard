@@ -118,4 +118,3 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: "Unable to read the private Google Sheet. Check the service account and Vercel settings.", detail: error.message });
   }
 }
-

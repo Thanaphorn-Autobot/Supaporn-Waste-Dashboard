@@ -142,4 +142,3 @@ export default async function handler(req, res) {
     return json(res,400,{error:"ไม่รองรับคำขอนี้"});
   } catch(error) { return json(res,500,{error:error.message||"จัดการข้อมูลระบบไม่สำเร็จ"}); }
 }
-

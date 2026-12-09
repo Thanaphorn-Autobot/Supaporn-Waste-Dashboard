@@ -37,4 +37,3 @@ export function passwordMatches(input) {
   const expected = Buffer.from(configured);
   return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
 }
-

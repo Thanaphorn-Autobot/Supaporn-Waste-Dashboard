@@ -94,4 +94,3 @@ export async function replaceRows(tab, rows) {
   if (rows.length) await writeRows(tab, rows, "replace");
 }
 export async function sheetMeta() { return request("?fields=sheets.properties(sheetId,title,gridProperties)"); }
-

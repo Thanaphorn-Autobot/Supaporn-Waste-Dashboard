@@ -32,4 +32,3 @@ vercel dev
 ## Deploy
 
 The `main` branch is connected to the Vercel project for automatic production deployments. Set `ADMIN_PASSWORD` in Vercel before using the Admin page.
-

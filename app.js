@@ -441,4 +441,3 @@ $("#commit-import").addEventListener("click",async()=>{
   }finally{button.textContent="ยืนยันนำเข้า";if(state.importReport?.valid)button.disabled=false;syncDatabaseControls();}
 });
 loadData();
-

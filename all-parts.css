@@ -1,0 +1,32 @@
+.all-parts-shell{max-width:1480px}
+.back-dashboard{color:var(--green);text-decoration:none;font-size:11px;font-weight:600;padding:9px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;transition:transform .18s ease,background .18s ease}
+.back-dashboard:hover{background:#f1f7f2;transform:translateY(-1px)}
+.all-parts-heading{padding-top:32px}
+.all-parts-heading .refresh{font:600 11px "IBM Plex Sans Thai",sans-serif}
+.all-parts-filters{display:grid;gap:14px;margin:0 0 15px;padding:17px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.primary-filters,.secondary-filters{display:flex;align-items:flex-end;gap:11px;flex-wrap:wrap}
+.primary-filters label,.secondary-filters label{display:grid;gap:6px;color:#75857c;font-size:10px;font-weight:600}
+.primary-filters input,.secondary-filters select{height:39px;min-width:150px;padding:8px 10px;border:1px solid #dce6df;border-radius:8px;background:#fff;color:#344b41;font:12px "IBM Plex Sans Thai",sans-serif}
+.primary-filters input:focus,.secondary-filters select:focus{outline:0;border-color:#78ad94;box-shadow:0 0 0 3px #eaf4ed}
+.all-parts-search{flex:1;min-width:240px}
+.all-parts-search input{width:100%}
+.all-parts-filters .search-submit{height:39px;padding:0 18px;font:600 11px "IBM Plex Sans Thai",sans-serif}
+.secondary-filters{padding-top:12px;border-top:1px solid #edf1ed;align-items:center}
+.secondary-filters label{display:flex;align-items:center;gap:8px}
+.secondary-filters select{height:35px;min-width:120px;padding:6px 9px;font-size:11px}
+.filter-caption{margin-right:auto;color:#7b8981;font-size:10px;font-weight:600}
+.secondary-filters .clear-filter{height:35px;font:600 10px "IBM Plex Sans Thai",sans-serif}
+.all-parts-panel{padding:18px 20px 12px}
+.all-parts-table-head{align-items:center;margin-bottom:10px}
+.all-parts-table-scroll{max-height:calc(100vh - 340px);min-height:300px;overflow:auto;border:1px solid #edf0ed;border-radius:9px}
+.all-parts-table{min-width:760px;margin:0}
+.all-parts-table thead{position:sticky;top:0;z-index:2;background:#f8faf8}
+.all-parts-table thead th{background:#f8faf8;padding:12px 12px;white-space:nowrap}
+.all-parts-table tbody td{padding:12px}
+.all-parts-table .part-name{max-width:420px}
+.all-parts-subline{display:block;margin-top:3px;color:#87948d;font-size:9px;font-weight:400}
+.all-parts-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px 0;color:#849189;font-size:10px}
+.load-more-button{min-height:36px;padding:0 14px;border:1px solid #d8e5db;border-radius:8px;background:#f6faf7;color:#28684f;font:600 10px "IBM Plex Sans Thai",sans-serif;cursor:pointer;transition:transform .18s ease,background .18s ease}
+.load-more-button:hover{background:#e7f3eb;transform:translateY(-1px)}
+.all-parts-error{margin:0 0 12px}
+@media(max-width:700px){.all-parts-heading{align-items:flex-start}.all-parts-heading .refresh{font-size:10px;padding:9px 11px;white-space:nowrap}.back-dashboard{font-size:10px;padding:8px 9px}.all-parts-filters{padding:13px}.primary-filters label{min-width:calc(50% - 8px);flex:1}.all-parts-search{min-width:100%}.primary-filters input{width:100%;min-width:0}.all-parts-filters .search-submit{flex:1}.secondary-filters{align-items:stretch;gap:8px}.filter-caption{width:100%;margin:0}.secondary-filters label{flex:1;display:grid;gap:5px}.secondary-filters select{width:100%;min-width:0}.secondary-filters .clear-filter{flex:1}.all-parts-panel{padding:14px 12px 10px}.all-parts-table-scroll{max-height:calc(100vh - 400px);min-height:260px}.all-parts-footer{align-items:flex-start;flex-direction:column}.load-more-button{align-self:stretch}}

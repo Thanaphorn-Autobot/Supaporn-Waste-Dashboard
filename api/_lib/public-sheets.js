@@ -12,4 +12,3 @@ export async function readPublicRows(tab) {
   const rows = table.rows.map(row=>headers.map((_,i)=>row.c?.[i]?.v ?? ""));
   return [headers,...rows];
 }
-

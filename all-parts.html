@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f6f3" />
+    <title>ชิ้นงานทั้งหมด · SUPAPORN WASTE DASHBOARD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/all-parts.css" />
+  </head>
+  <body>
+    <div class="shell all-parts-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="กลับไปหน้า Dashboard">
+          <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 28 10.8v10.4L16 28 4 21.2V10.8L16 4Z"/><path d="m11 12 5-3 5 3v6l-5 3-5-3v-6Z"/><path d="M16 9v12M11 12l10 6M21 12l-10 6"/></svg></span>
+          <span class="brand-copy"><strong>SUPAPORN WASTE DASHBOARD</strong><small>PRODUCTION MONITOR</small></span>
+        </a>
+        <a class="back-dashboard" href="/">กลับหน้า Dashboard</a>
+      </header>
+
+      <main>
+        <section class="page-heading all-parts-heading">
+          <div>
+            <p class="eyebrow">PART PERFORMANCE <span>•</span> ALL PARTS</p>
+            <h1>รายการชิ้นงานทั้งหมด</h1>
+            <p class="intro">รวมยอดตาม Part No โดยรวมข้อมูลจากทุก Part Sub No</p>
+          </div>
+          <button class="refresh" id="parts-refresh" type="button">รีเฟรชข้อมูล</button>
+        </section>
+
+        <form id="parts-filter-form" class="all-parts-filters" aria-label="ตัวกรองชิ้นงาน">
+          <div class="primary-filters">
+            <label>ตั้งแต่<input id="parts-from" type="date" /></label>
+            <label>ถึง<input id="parts-to" type="date" /></label>
+            <label class="all-parts-search">ค้นหาชิ้นงาน<input id="parts-query" type="search" placeholder="Part No / ชื่อชิ้นงาน / Part Sub No" /></label>
+            <button class="search-submit" type="submit">ค้นหา</button>
+          </div>
+          <div class="secondary-filters">
+            <span class="filter-caption">ตัวกรองเพิ่มเติม</span>
+            <label>ปี<select id="parts-year"><option value="">ทุกปี</option></select></label>
+            <label>เดือน<select id="parts-month"><option value="">ทุกเดือน</option><option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option><option value="04">เมษายน</option><option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option><option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option><option value="09">กันยายน</option><option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option></select></label>
+            <label>เรียงตาม<select id="parts-sort"><option value="rate">อัตรา %NG</option><option value="ng">จำนวน NG</option></select></label>
+            <label>ลำดับ<select id="parts-direction"><option value="desc">มากไปน้อย</option><option value="asc">น้อยไปมาก</option></select></label>
+            <button class="clear-filter" id="parts-clear" type="button">ล้างตัวกรอง</button>
+          </div>
+        </form>
+
+        <section class="panel all-parts-panel" aria-labelledby="all-parts-title">
+          <div class="panel-head all-parts-table-head">
+            <div><p class="panel-kicker">PART SUMMARY</p><h2 id="all-parts-title">สรุปของเสียราย Part No</h2></div>
+            <span id="parts-result-count" class="unit-tag">กำลังโหลด…</span>
+          </div>
+          <div id="parts-error" class="error-state all-parts-error" role="alert" hidden><span class="error-icon">!</span><div><strong>โหลดข้อมูลไม่สำเร็จ</strong><p id="parts-error-message"></p></div><button id="parts-retry" type="button">ลองอีกครั้ง</button></div>
+          <div class="all-parts-table-scroll">
+            <table class="all-parts-table">
+              <thead><tr><th>อันดับ</th><th>Part No</th><th>ชื่อชิ้นงาน</th><th class="number">จำนวนผลิต</th><th class="number">จำนวน NG</th><th class="number">อัตรา NG</th></tr></thead>
+              <tbody id="all-parts-table"><tr><td colspan="6" class="loading">กำลังโหลดข้อมูล…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="all-parts-footer"><span id="parts-shown-count">—</span><button id="parts-load-more" class="load-more-button" type="button" hidden>โหลดเพิ่มอีก 50 รายการ</button></div>
+        </section>
+      </main>
+      <footer><span>SUPAPORN WASTE DASHBOARD</span><span>สรุปยอดของเสียแยกตาม Part No</span></footer>
+    </div>
+    <script src="/all-parts.js" defer></script>
+  </body>
+</html>

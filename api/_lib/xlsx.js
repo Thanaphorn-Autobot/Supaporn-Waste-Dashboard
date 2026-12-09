@@ -34,4 +34,3 @@ export function createXlsx(sheets) {
   const directory = Buffer.concat(central), end = Buffer.concat([u32(0x06054b50), u16(0), u16(0), u16(entries.length), u16(entries.length), u32(directory.length), u32(offset), u16(0)]);
   return Buffer.concat([...local, directory, end]);
 }
-
